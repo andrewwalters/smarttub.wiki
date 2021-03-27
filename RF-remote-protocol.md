@@ -52,7 +52,7 @@ After a successful power-on sync, the main board will query the remote once ever
 - `w 00 2a 01 r 19 19 00` - button was pressed!
 - `w 00 2a 01 r 09 09 00` - get current status
 
-Important! Once you do a power-on sync, you must respond to every poll request, even when you're actively controlling anything. If you miss transactions for several seconds (maybe 10+ seconds), the hot tub will go into an error mode and you'll have to power-cycle it.
+Important! Once you do a power-on sync, you must respond to every poll request, even when you're not actively controlling anything. If you miss transactions for several seconds (maybe 10+ seconds), the hot tub will go into an error mode and you'll have to power-cycle it.
 
 ### Get button press event (read)
 

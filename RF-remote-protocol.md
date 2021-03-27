@@ -42,33 +42,35 @@ where the sequence of bytes written and read back follows the generic read or wr
 
 The first time the main board sees that someone is listening on 0x18, it will send this write transaction and will expect ack bytes of 0x81. If you send the wrong ack bytes back, the control display on my hot tub says "Sync" and will become unresponsive as far as I can tell.
 
-`w 00 2a 01 90 8b r 81 81`
+- `w 00 2a 01 90 8b r 81 81`
 
 ### Poll for button press (read)
 
 After a successful power-on sync, the main board will query the remote once every polling loop (every 80ms on my tub). Respond with data and ack of 0x01 to indicate no button press, 0x19 to indicate that a button press event is pending, or 0x09 to get a status update without sending a button press event.
 
-`w 00 2a 01 r 01 01 00` - no button press
-`w 00 2a 01 r 19 19 00` - button was pressed!
-`w 00 2a 01 r 09 09 00` - get current status
+- `w 00 2a 01 r 01 01 00` - no button press
+- `w 00 2a 01 r 19 19 00` - button was pressed!
+- `w 00 2a 01 r 09 09 00` - get current status
+
+Important! Once you do a power-on sync, you must respond to every poll request, even when you're actively controlling anything. If you miss transactions for several seconds (maybe 10+ seconds), the hot tub will go into an error mode and you'll have to power-cycle it.
 
 ### Get button press event (read)
 
 If you indicate a button was pressed (0x19 response to the button poll), then the main board will follow up with another read request to determine which button was pressed. Generic format:
 
-`w 00 34 01 r 19 <code> <checksum>`
+- `w 00 34 01 r 19 <code> <checksum>`
 
 The ack byte is always 0x19. `<code>` is a code representing one of the 3 buttons: 0x08 for Mode, 0x04 for Plus, 0x02 for Minus. Setting the msb of these button codes might represent a long press, but appears to have the same effect as a regular press on my tub.
 
-`w 00 34 01 r 19 08 11` - Mode button was pressed
-`w 00 34 01 r 19 04 1d` - Plus button was pressed
-`w 00 34 01 r 19 02 1b` - Minus button was pressed
+- `w 00 34 01 r 19 08 11` - Mode button was pressed
+- `w 00 34 01 r 19 04 1d` - Plus button was pressed
+- `w 00 34 01 r 19 02 1b` - Minus button was pressed
 
 ### Display update (write)
 
 After any button press or status update, the main board will do a display update transaction to tell the remote what to put on its LCD display. This consists of a 5-bit ASCII string plus some other bits for lighting up other indicators. The format is
 
-`w 00 2b 09 S0 S1 S2 S3 S4 T0 T1 T2 T3 <checksum> r 19 19`
+- `w 00 2b 09 S0 S1 S2 S3 S4 T0 T1 T2 T3 <checksum> r 19 19`
 
 where:
  - `S0` through `S4` is the string that's displayed. This could be a temperature, such as ` 101F` (hex: `20 31 30 31 46`) or a feature like `JET1 `. Pressing the Mode button will cycle through what's displayed.
@@ -86,7 +88,7 @@ where:
 
 After the display transaction, there's one more unknown write transaction:
 
-`w 00 00 01 50 61 r 01 01`
+- `w 00 00 01 50 61 r 01 01`
 
 It's always a single-byte write of 0x50 on my tub and can be acked with 0x01 bytes. Maybe it's a firmware version of something?
 

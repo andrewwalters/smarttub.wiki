@@ -10,8 +10,8 @@ Communication to the remote is through a series of transactions. Each transactio
 
 ### Read transaction
 
-Exactly 3 bytes sent from board: `00 <addr> <len>`
-Expected response: `<ack> <bytes> <checksum>`
+Exactly 3 bytes sent from board: `00 <addr> <len>`<br>
+Expected response: `<ack> <bytes> <checksum>`<br>
 Where:
  - `<addr>` is 'register address' of read transaction (not to be confused with the I2C address, which is always 0x18)
  - `<len>` expected number of bytes to read back, always equal to 1 for the remote
@@ -21,8 +21,8 @@ Where:
 
 ### Write transaction
 
-More than 3 bytes sent from board: `00 <addr> <len> <bytes> <checksum>`
-Response: `<ack> <ack>`
+More than 3 bytes sent from board: `00 <addr> <len> <bytes> <checksum>`<br>
+Response: `<ack> <ack>`<br>
 Where:
  - `<addr>` is 'register address' of write transaction (not the I2C address)
  - `<len>` number of bytes to write (unlike read, can be more than 1 byte)
